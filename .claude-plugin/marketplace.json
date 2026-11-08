@@ -1,0 +1,14 @@
+{
+  "name": "claude-gaming-shorts",
+  "description": "Claude Code skills and agents for making, publishing and tracking faceless gaming Shorts/Reels.",
+  "owner": {
+    "name": "Shiva Sai Talla"
+  },
+  "plugins": [
+    {
+      "name": "gaming-shorts",
+      "source": "./",
+      "description": "Gaming Shorts/Reels playbook, creation workflow, publishing and analytics skills."
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+# Platform specs and rules (Nov 2026)
+- **Output:** 1080×1920 at 30fps, H.264, AAC, −14 LUFS, true peak ≤ −1 dBTP.
+  - YouTube: also upload the 2160×3840 version (higher-resolution uploads commonly get the better encode).
+  - Instagram/TikTok: 1080×1920.
+- **Safe zones:** keep text between ~10% and ~72% of the height. The bottom ~30% is covered by captions and buttons, and the right ~6% by action buttons.
+- **YouTube Shorts:**
+  - Up to 3 minutes, but a Short over 1 minute with an active Content ID claim is blocked globally.
+  - Shows 3 hashtags; ignores all if there are more than 60.
+  - "Reused/inauthentic content" policy targets mass-produced and templated reposts, so add real transformation.
+  - Data API uploads from **un-audited API projects are locked private** until the project passes YouTube's compliance audit.
+- **Instagram Reels:**
+  - Up to 3 minutes are recommended to non-followers (up to 20 minutes allowed).
+  - **Max 5 hashtags.**
+  - Demotes reels with borders or that are mostly text, and reposts/aggregator content.
+  - Publishing through the API needs a Professional (Creator/Business) account and a Meta app token.
+- **TikTok:** optional third platform. Content Posting API apps that haven't passed TikTok's audit can only post privately.
+- **Performance metrics to watch:**
+  - YouTube: "stayed to watch" (vs swiped away), average % viewed.
+  - Instagram: skip rate, plus replays counted as views.
+  - Both: comments per 1K views, shares, saves, subscribers or follows gained.
+- **Posting:** natively on each platform with no cross-platform watermarks. Cadence about 1 a day while learning. Title: game name + hook, ≤60 characters ideal.

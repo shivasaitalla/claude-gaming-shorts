@@ -1,0 +1,9 @@
+# Python 3.12 (Kokoro doesn't support 3.13 yet). Versions tested Nov 2026.
+kokoro>=0.9.4
+soundfile>=0.14
+numpy>=2.5
+openai-whisper>=20250625
+yt-dlp>=2026.10.26
+gallery-dl>=1.32
+google-api-python-client>=2.201
+google-auth-oauthlib>=1.5

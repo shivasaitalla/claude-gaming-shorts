@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Daily 09:00 metrics snapshot (no Claude, no tokens). setup.sh fills __W__. Install only with the owner's OK:
+     cp tools/com.gamingchannel.metrics.plist ~/Library/LaunchAgents/ && launchctl load ~/Library/LaunchAgents/com.gamingchannel.metrics.plist -->
+<plist version="1.0"><dict>
+  <key>Label</key><string>com.gamingchannel.metrics</string>
+  <key>ProgramArguments</key><array>
+    <string>__W__/.venv/bin/python</string>
+    <string>__W__/tools/pull_metrics.py</string>
+  </array>
+  <key>StartCalendarInterval</key><dict><key>Hour</key><integer>9</integer><key>Minute</key><integer>0</integer></dict>
+  <key>StandardOutPath</key><string>__W__/.cache/metrics.log</string>
+  <key>StandardErrorPath</key><string>__W__/.cache/metrics.log</string>
+</dict></plist>
