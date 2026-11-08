@@ -33,7 +33,9 @@ def score(spec_path, render):
     meas = subprocess.run([FF, '-hide_banner', '-nostats', '-i', render, '-af', 'ebur128=peak=true', '-f', 'null', '-'], capture_output=True, text=True).stderr
     summ = meas.split('Summary:')[-1]
     lufs = float(re.search(r'I:\s+(-?[\d.]+) LUFS', summ)[1]); tp = float(re.search(r'Peak:\s+(-?[\d.]+) dBFS', summ)[1])
-    boxes = [(y, h) for k in kfs for _, y, h in k['ocr']]
+    # safe zones apply to OUR burned-in text only; in-game signs/billboards OCR'd from the footage don't count
+    ours = {w for x in spec.get('text', []) + spec.get('voice', []) for w in re.findall(r'\w{3,}', x['text'].lower())}
+    boxes = [(y, h) for k in kfs for t, y, h in k['ocr'] if ours & set(re.findall(r'\w{3,}', t.lower()))]
     cuts_min = len(meta['cuts']) / dur * 60
     game = [w for w in re.findall(r'\w+', (spec.get('game') or '').lower()) if len(w) > 2]
     checks = [

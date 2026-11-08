@@ -31,6 +31,7 @@ if __name__ == '__main__':
     ap.add_argument('video', nargs='?'); ap.add_argument('--slug'); ap.add_argument('--title'); ap.add_argument('--description', default='')
     ap.add_argument('--tags', default=''); ap.add_argument('--privacy', default='private', choices=['private', 'unlisted', 'public'])
     ap.add_argument('--publish-at'); ap.add_argument('--auth-only', action='store_true'); ap.add_argument('--confirm', action='store_true')
+    ap.add_argument('--thumbnail', help='custom thumbnail JPG (tools/thumbnail.py output, < 2 MB)')
     a = ap.parse_args()
     if not a.auth_only and not a.confirm:
         sys.exit('refusing to upload without --confirm (publishing is outward-facing: get the owner\'s explicit go-ahead first)')
@@ -51,6 +52,12 @@ if __name__ == '__main__':
         if st: print(f'uploaded {st.progress():.0%}', flush=True)
     vid = resp['id']; url = f'https://www.youtube.com/shorts/{vid}'
     actual = yt.videos().list(part='status', id=vid).execute()['items'][0]['status']['privacyStatus']
-    print(json.dumps({'id': vid, 'url': url, 'requested': status['privacyStatus'], 'actual_privacy': actual}))
+    thumb = None
+    if a.thumbnail:   # custom thumbnails need a phone-verified channel; report instead of failing the whole publish
+        try:
+            yt.thumbnails().set(videoId=vid, media_body=MediaFileUpload(a.thumbnail, mimetype='image/jpeg')).execute(); thumb = 'set'
+        except Exception as e:
+            thumb = f'failed: {e}'
+    print(json.dumps({'id': vid, 'url': url, 'requested': status['privacyStatus'], 'actual_privacy': actual, 'thumbnail': thumb}))
     if a.slug:
         subprocess.run([sys.executable, ROOT / 'tools' / 'track.py', 'add-post', a.slug, 'youtube', vid, url, '--privacy', actual], check=True)

@@ -36,3 +36,14 @@ The critic returns: `{"score": N, "dims": {...}, "top_fixes": ["concrete spec ch
 
 ## After publishing (the real score)
 Real metrics in `tracker.db` beat any pre-publish score. In weekly analytics reviews, check whether the combined score predicted performance. If it didn't, adjust the weights here and in score.py, and note it in `GamingChannel/LEARNINGS.md`.
+
+## Thumbnail check (separate, 0–10; doesn't count toward the combined video score)
+Judge it at phone-grid size (about 270 px wide). Ship at **≥ 8**.
+
+| Points | Check |
+|---|---|
+| 3 | Reads in under 1 second at grid size: 2–3 big words, high contrast, outline |
+| 2 | Promises what the video delivers (the same hook, game or comparison), with no bait |
+| 2 | Clean picture: sharp hero frame, no HUD/minimap/menus/player names, text not covering the subject |
+| 2 | Survives the crops: text and subject inside y 15–85% and away from the right ~6% (action rail) |
+| 1 | Names or clearly shows the game (or both games, for a transition or comparison) |

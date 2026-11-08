@@ -2,7 +2,7 @@
 """Spec-driven 9:16 Shorts renderer (schema: skills/short-create/SPEC.md in the claude-gaming-shorts plugin).
 Run: .venv/bin/python tools/render.py projects/<slug>/spec.json [--out NAME]
 Baked-in channel rules: never speed up gameplay (speed <= 1), -14 LUFS / -2 dBTP, 1080x1920@30 (+ optional 2160x3840)."""
-import hashlib, json, subprocess, sys
+import hashlib, json, re, subprocess, sys
 from pathlib import Path
 import numpy as np
 import soundfile as sf
@@ -43,13 +43,15 @@ def part(p, w, h, dur, grade, base):
     assert sp <= 1, f'channel rule: never speed up gameplay ({p})'
     x0, x1 = (p['x'] if isinstance(p.get('x'), list) else [p.get('x', 0.5)] * 2)   # 0 = left edge .. 1 = right edge
     if src.suffix.lower() in IMG:
-        ins = ['-loop', 1, '-framerate', FPS, '-t', f'{dur:.3f}', '-i', src]
+        ins = ['-loop', 1, '-framerate', FPS, '-t', f'{dur + 0.2:.3f}', '-i', src]
         f = [f'scale={w}:{h}:force_original_aspect_ratio=increase', f"crop={w}:{h}:'(iw-{w})*({x0}+({x1 - x0})*min(t/{dur:.3f},1))':(ih-{h})/2"]
     else:
-        ins = ['-ss', p['start'], '-t', f"{p['end'] - p['start']:.3f}", '-i', src]
+        ins = ['-ss', p['start'], '-t', f"{p['end'] - p['start'] + 0.2:.3f}", '-i', src]   # padded; -frames:v sets the exact length
         e = f'min(t/{dur:.3f},1)'   # crop sized from the decoded frame (iw/ih), not the container's declared size
-        f = [f'setpts=(PTS-STARTPTS)/{sp}', f'fps={FPS}',
-             f"crop=w='min(iw,trunc(ih*{w}/{h}/2)*2)':h=ih:x='(iw-ow)*({x0}+({x1 - x0})*(3*pow({e},2)-2*pow({e},3)))':y=0", 'hqdn3d=1:1:2:2']
+        f = [f'setpts=(PTS-STARTPTS)/{sp}', f'fps={FPS}']
+        if p.get('inset'):   # trim letterbox bars (fraction of height, top and bottom) before the 9:16 crop
+            f.append(f"crop=iw:trunc(ih*(1-2*{p['inset']})/2)*2:0:trunc(ih*{p['inset']}/2)*2")
+        f += [f"crop=w='min(iw,trunc(ih*{w}/{h}/2)*2)':h=ih:x='(iw-ow)*({x0}+({x1 - x0})*(3*pow({e},2)-2*pow({e},3)))':y=0", 'hqdn3d=1:1:2:2']
     if p.get('lift'): f.append(f"eq=gamma={p['lift']}")
     f.append(GRADES[p.get('grade', grade)])
     if p.get('zoom'):   # supersampled zoompan = no integer-pixel jitter
@@ -66,17 +68,17 @@ def seg_dur(s):
     p = s.get('top', s)
     return (p['end'] - p['start']) / p.get('speed', 1)
 
-def render_segment(s, grade, base):
-    dur = seg_dur(s)
+def render_segment(s, grade, base, nf):
+    dur = nf / FPS   # exact frame count from the cumulative timeline, so cuts never drift off the music
     if 'top' in s:   # split screen: two 1080x960 halves stacked
         (i1, f1), (i2, f2) = part(s['top'], W, H // 2, dur, grade, base), part(s['bottom'], W, H // 2, dur, grade, base)
         ins, fc = i1 + i2, f"[0:v]{','.join(f1)}[a];[1:v]{','.join(f2)}[b];[a][b]vstack,format=yuv420p[v]"
     else:
         ins, f = part(s, W, H, dur, grade, base); fc = f"[0:v]{','.join(f)},format=yuv420p[v]"
-    out = CACHE / f'seg_{key(s, grade, fc)}.mp4'
+    out = CACHE / f'seg_{key(s, grade, fc, nf)}.mp4'
     if not out.exists():   # write to .part then rename, so a failed render never poisons the cache
         tmp = out.with_suffix('.part.mp4')
-        run([FF, '-y', '-v', 'error', *ins, '-filter_complex', fc, '-map', '[v]', '-an', '-frames:v', round(dur * FPS),
+        run([FF, '-y', '-v', 'error', *ins, '-filter_complex', fc, '-map', '[v]', '-an', '-frames:v', nf,
              '-c:v', 'libx264', '-preset', 'fast', '-crf', 10, '-r', FPS, tmp])
         tmp.replace(out)
     return out, dur
@@ -189,7 +191,8 @@ def build(spec_path, name=None):
     spec_path = Path(spec_path).resolve(); base = spec_path.parent; spec = json.loads(spec_path.read_text())
     CACHE.mkdir(parents=True, exist_ok=True); (base / 'renders').mkdir(exist_ok=True)
     grade, segs = spec.get('grade', 'cinematic'), spec['segments']
-    parts = [render_segment(s, grade, base) for s in segs]
+    edges = np.round(np.concatenate([[0], np.cumsum([seg_dur(s) for s in segs])]) * FPS).astype(int)
+    parts = [render_segment(s, grade, base, int(b - a)) for s, a, b in zip(segs, edges[:-1], edges[1:])]
     starts = np.concatenate([[0], np.cumsum([d for _, d in parts])]); total = float(starts[-1])
     T = lambda i, off=0.0: float(starts[i] + off)
     lst = CACHE / f'cat_{key([str(p) for p, _ in parts])}.txt'; lst.write_text(''.join(f"file '{p}'\n" for p, _ in parts))
@@ -223,7 +226,7 @@ def build(spec_path, name=None):
         wav, words = tts(v['text'], v.get('voice', 'af_heart'), v.get('speed', 0.92)); t0 = at(v['t'])
         items.append((wav, t0, v.get('gain', 4), 'voice'))
         if v.get('captions', True): events += captions([(w, t0 + s, t0 + e) for w, s, e in words], v.get('caption_style', 'Cap'))
-    stem = name or f"v{len(list((base / 'renders').glob('v*.mp4'))) + 1}"
+    stem = name or f"v{max([int(m[1]) for f in (base / 'renders').glob('v*.mp4') if (m := re.fullmatch(r'v(\d+)', f.stem))] + [0]) + 1}"
     wav = CACHE / f'{base.name}_{stem}.wav'; mix(wav, total, bed_wav, items)
     ass = base / 'renders' / f'{stem}.ass'
     ass.write_text(f"[Script Info]\nScriptType: v4.00+\nPlayResX: {W}\nPlayResY: {H}\nWrapStyle: 0\nScaledBorderAndShadow: yes\n\n[V4+ Styles]\n"

@@ -126,6 +126,7 @@ Shared capture settings for every format:
   - **Speed:** gentle 0.8–1× only.
   - **Song:** in-app at upload.
   - **Ending:** the best landmark held.
+  - **Transition variant (old game → sequel on the music drop):** put the **drop/transition at ~10s** (about 5 bars of the old game). The sequel gets the longer second half. The payoff is the final reveal (release date), held at the end. A 17s build lost the owner's approval (2026-11-08).
 - **Targets:** 15–35s; 10–40 cuts/min; payoff 0.75–0.95.
 - **Title:** "Last days of {place} before {sequel} – Part {N}" · **Hashtags:** #{game} #{sequel} #nostalgia #gaming
 

@@ -19,3 +19,8 @@
   - Instagram: skip rate, plus replays counted as views.
   - Both: comments per 1K views, shares, saves, subscribers or follows gained.
 - **Posting:** natively on each platform with no cross-platform watermarks. Cadence about 1 a day while learning. Title: game name + hook, ≤60 characters ideal.
+
+- **Thumbnails / covers:** every render gets one (`tools/thumbnail.py`).
+  - Profile grids crop the 9:16 frame to the centre: 4:5 or 3:4. Keep text and subject in y 15–85% and off the right ~6% action rail.
+  - YouTube: custom thumbnail via API `thumbnails.set` (needs a verified channel) or in the app.
+  - Instagram: cover from a frame offset via API, or a custom image set in the app.

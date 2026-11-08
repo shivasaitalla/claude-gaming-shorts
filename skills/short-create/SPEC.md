@@ -53,3 +53,26 @@ Paths are relative to the project folder (e.g. `raw/clip.mp4`, `../../footage/<g
 
 **Hard rules enforced:** `speed` ≤ 1 (assertion); loudness normalised to −14 LUFS / −2 dBTP.
 `render.py` writes `renders/vN.json` meta (duration, cuts, payoff_t, min_source_height, max_speed), which `score.py` reads.
+
+## Thumbnail (`thumb.json`)
+Made by `tools/thumbnail.py` for every render (`renders/vN_thumbnail.jpg`, 1080×1920 JPG, under 2 MB). The tool reuses the renderer's crop, letterbox and grade chain, so frame keys work as they do in segments (`src`, `x`, `inset`, `grade`, `lift`, plus `t` = the source time of the hero frame and `zoom` = a centred punch-in).
+
+```jsonc
+{
+  "render": "renders/v4.mp4",
+  "grade": "cinematic",
+  // ONE hero frame...
+  "frame": {"src": "../../footage/<game>/x.webm", "t": 211.9, "x": 0.49, "lift": 1.1},
+  // ...or a split: two 1080x960 halves (before/after, then/now). Halves crop wider than the video, so zoom ~1.4 keeps edge HUD out.
+  "top":    {"src": "../../footage/<game>/x.webm", "t": 108.6, "x": 0.5, "zoom": 1.45, "grade": "punchy"},
+  "bottom": {"src": "../../footage/<sequel>/trailer.mp4", "t": 55.0, "x": 0.5, "inset": 0.0556, "grade": "none"},
+  "text": [{"text": "I QUIT GTA", "y": 0.27, "size": 175, "color": "white"},     // white | yellow | red
+           {"text": "NOV 19:", "y": 0.60, "size": 165, "color": "yellow"}],
+  "out": "renders/thumbnail.jpg"   // default output; the CLI's 2nd argument overrides it (renders/vN_thumbnail.jpg)
+}
+```
+**Asserted:**
+- 1–3 lines, ≤ 4 words per line.
+- No emoji.
+- Every line at y 0.15–0.85, inside the 4:5 and 3:4 grid crops.
+- Output under 2 MB (the YouTube limit).

@@ -1,7 +1,15 @@
 {
   "name": "gaming-shorts",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Make, score, publish and track faceless gaming Shorts/Reels: an evidence-based playbook, a capture-brief-to-render workflow with a critic loop, official-API publishing, and analytics.",
-  "author": { "name": "Shiva Sai Talla" },
-  "keywords": ["youtube-shorts", "instagram-reels", "gaming", "ffmpeg", "video"]
+  "author": {
+    "name": "Shiva Sai Talla"
+  },
+  "keywords": [
+    "youtube-shorts",
+    "instagram-reels",
+    "gaming",
+    "ffmpeg",
+    "video"
+  ]
 }

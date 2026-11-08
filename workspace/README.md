@@ -6,6 +6,8 @@ The knowledge lives in the `gaming-shorts-playbook` skill.
 |---|---|
 | `tools/render.py` | Spec-driven 9:16 renderer (all 9 formats; speed ≤ 1 enforced) |
 | `tools/score.py` | Objective pre-publish score + review sheets for the `short-critic` agent |
+| `tools/thumbnail.py` | Thumbnail/cover for every render from `thumb.json` (source hero frame or split, 2-3 big words, grid-safe) |
+| `tools/beats.py` | Song/trailer tempo, beat and drop map for cutting on the music |
 | `tools/analyze.py`, `digest.py`, `ocr` | Every-frame analysis (cuts, motion, keyframes, Apple Vision OCR, Whisper) |
 | `tools/track.py`, `pull_metrics.py` | SQLite tracker (`tracker.db`) + metric snapshots |
 | `tools/publish_youtube.py`, `publish_instagram.py` | Official-API publishing (require `--confirm`) |
